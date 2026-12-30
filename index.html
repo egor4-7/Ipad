@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>macOS Web Desktop</title>
+  <style>
+    :root {
+      --glass: rgba(28, 30, 38, 0.62);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fb;
+      --muted: rgba(245, 247, 251, 0.72);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, #4f6dff 0%, transparent 45%),
+        radial-gradient(circle at 80% 30%, #9b4dff 0%, transparent 50%),
+        radial-gradient(circle at 50% 85%, #00a896 0%, transparent 55%),
+        #11131a;
+      user-select: none;
+    }
+    .menubar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: calc(28px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 14px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      background: rgba(18, 20, 26, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+    }
+    .menubar-left, .menubar-right { display: flex; gap: 14px; align-items: center; }
+    .desktop {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding-top: calc(28px + env(safe-area-inset-top));
+    }
+    .window {
+      position: absolute;
+      top: 84px; left: 24px;
+      width: min(520px, calc(100vw - 48px));
+      height: min(340px, calc(100dvh - 190px));
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .window.hidden { display: none; }
+    .titlebar {
+      height: 36px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid var(--border);
+      touch-action: none;
+      cursor: grab;
+    }
+    .lights { display: flex; gap: 7px; }
+    .light { width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; }
+    .close { background: #ff5f57; }
+    .min { background: #febc2e; }
+    .max { background: #28c840; }
+    .title { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .content { padding: 16px; font-size: 14px; line-height: 1.5; overflow: auto; }
+    .dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 1000;
+    }
+    .dock {
+      display: flex;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+    }
+    .dock-btn {
+      width: 48px; height: 48px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="menubar">
+    <div class="menubar-left">
+      <strong>Finder</strong>
+      <span>Файл</span>
+      <span>Правка</span>
+      <span>Вид</span>
+    </div>
+    <div class="menubar-right" id="clock">--:--</div>
+  </header>
+
+  <main class="desktop">
+    <section class="window" id="win-notes" data-z="10">
+      <div class="titlebar">
+        <div class="lights">
+          <button class="light close" data-close="win-notes" aria-label="Закрыть"></button>
+          <button class="light min" aria-label="Свернуть"></button>
+          <button class="light max" aria-label="Развернуть"></button>
+        </div>
+        <div class="title">Заметки</div>
+      </div>
+      <div class="content">
+        <p>Однофайловый интерфейс в стиле macOS без Node, Vite и GitHub Actions.</p>
+        <p>Потяните заголовок окна, чтобы переместить его, или откройте «О системе» в Dock.</p>
+      </div>
+    </section>
+
+    <section class="window hidden" id="win-about" style="top: 130px; left: 56px;" data-z="11">
+      <div class="titlebar">
+        <div class="lights">
+          <button class="light close" data-close="win-about" aria-label="Закрыть"></button>
+          <button class="light min" aria-label="Свернуть"></button>
+          <button class="light max" aria-label="Развернуть"></button>
+        </div>
+        <div class="title">О системе</div>
+      </div>
+      <div class="content">
+        <p><strong>Режим:</strong> Static HTML + Pages</p>
+        <p><strong>Обновления:</strong> правка одного <code>index.html</code>.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="dock-wrap" aria-label="Dock">
+    <div class="dock">
+      <button class="dock-btn" data-open="win-notes">Notes</button>
+      <button class="dock-btn" data-open="win-about">Info</button>
+    </div>
+  </nav>
+
+  <script>
+    let topZ = 20;
+    const clockEl = document.getElementById("clock");
+    const updateClock = () => {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    };
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    document.querySelectorAll(".window").forEach((win) => {
+      const bar = win.querySelector(".titlebar");
+      let startX = 0, startY = 0, origX = 0, origY = 0, dragging = false;
+
+      win.addEventListener("pointerdown", () => {
+        topZ += 1;
+        win.style.zIndex = topZ;
+      });
+
+      bar.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        bar.setPointerCapture(e.pointerId);
+        const rect = win.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = rect.left;
+        origY = rect.top;
+      });
+
+      bar.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nextX = Math.max(8, Math.min(window.innerWidth - 120, origX + (e.clientX - startX)));
+        const nextY = Math.max(36, Math.min(window.innerHeight - 120, origY + (e.clientY - startY)));
+        win.style.left = nextX + "px";
+        win.style.top = nextY + "px";
+      });
+
+      bar.addEventListener("pointerup", () => { dragging = false; });
+    });
+
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const win = document.getElementById(btn.dataset.open);
+        win.classList.remove("hidden");
+        topZ += 1;
+        win.style.zIndex = topZ;
+      });
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.add("hidden");
+      });
+    });
+  </script>
+</body>
+</html>
